@@ -1,0 +1,235 @@
+/* Page CSS: only what sits inside a visual and the kit lacks (references/system.md), plus the two
+   transitions.dev recipes the copy button uses. Tokens, grid, buttons and sections come from
+   public/assets/system.css. */
+
+/* ── transitions.dev motion tokens (_root.css) ── */
+:root {
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: ease-in-out;
+  --icon-swap-dur: 250ms;
+  --icon-swap-blur: 2px;
+  --icon-swap-start-scale: 0.25;
+  --icon-swap-ease: ease-in-out;
+  --text-swap-dur: 150ms;
+  --text-swap-translate-y: 4px;
+  --text-swap-blur: 2px;
+  --text-swap-ease: ease-in-out;
+}
+
+/* 09 icon swap */
+.t-icon-swap {
+  position: relative;
+  display: inline-grid;
+}
+.t-icon-swap .t-icon {
+  grid-area: 1 / 1;
+  transition:
+    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
+    filter    var(--icon-swap-dur) var(--icon-swap-ease),
+    transform var(--icon-swap-dur) var(--icon-swap-ease);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-swap="a"],
+.t-icon-swap[data-state="b"] .t-icon[data-swap="b"] {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.t-icon-swap[data-state="a"] .t-icon[data-swap="b"],
+.t-icon-swap[data-state="b"] .t-icon[data-swap="a"] {
+  opacity: 0;
+  filter: blur(var(--icon-swap-blur));
+  transform: scale(var(--icon-swap-start-scale));
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-icon-swap .t-icon { transition: none !important; }
+}
+
+/* 04 text states swap */
+.t-text-swap {
+  display: inline-block;
+  transform: translateY(0);
+  filter: blur(0);
+  opacity: 1;
+  transition:
+    transform var(--text-swap-dur) var(--text-swap-ease),
+    filter    var(--text-swap-dur) var(--text-swap-ease),
+    opacity   var(--text-swap-dur) var(--text-swap-ease);
+  will-change: transform, filter, opacity;
+}
+.t-text-swap.is-exit {
+  transform: translateY(calc(var(--text-swap-translate-y) * -1));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+}
+.t-text-swap.is-enter-start {
+  transform: translateY(var(--text-swap-translate-y));
+  filter: blur(var(--text-swap-blur));
+  opacity: 0;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-text-swap { transition: none !important; }
+}
+
+/* ── hero: Silk behind the terminal ── */
+.hero__media { isolation: isolate; }
+.hero-silk { position: absolute; inset: 0; z-index: 0; background: #16243d; }
+.hero-silk > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-term {
+  position: absolute; z-index: 1; left: 48px; right: 48px; top: 48px;
+  font-family: var(--font-mono);
+}
+.hero-term .ui-term__screen { padding-bottom: var(--s-5); }
+.hero-term .ht-cols, .hero-term .ht-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 96px 56px; gap: var(--s-4); align-items: baseline;
+}
+.hero-term .ht-cols { color: var(--u-muted, #8891a1); font-size: 12px; margin-top: var(--s-2); }
+.hero-term .ht-row { font-size: 13px; }
+.hero-term .ht-name { color: var(--u-ink, #e9edf3); overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.hero-term .ht-enc { color: #5ab9fc; }
+.hero-term .ht-lang::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #3178c6; }
+.hero-term .ht-lang[data-lang="Rust"]::before { background: #dea584; }
+.hero-term .ht-lang[data-lang="JavaScript"]::before { background: #f1e05a; }
+.hero-term .ht-lang { white-space: nowrap; }
+@media (max-width: 1023px) {
+  .hero-term { left: 24px; right: 24px; top: 24px; }
+}
+@media (max-width: 639px) {
+  .hero-term { left: 12px; right: 12px; top: 12px; }
+  .hero-term .ht-cols, .hero-term .ht-row { grid-template-columns: minmax(0, 1fr) 48px; }
+  .hero-term .ht-lang, .hero-term .ht-cols span:nth-child(2) { display: none; }
+}
+
+/* ── app frame (sections-library.md, app-frame) ── */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+.app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+@media (max-width: 1023px) {
+  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app > .app__pane--list { max-height: 252px; }
+  .app > .app__pane--list::after { display: none; }
+  .app .ui-win__side { display: none; }
+  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+}
+@media (max-width: 639px) {
+  .app.ui { grid-template-rows: minmax(0, 1fr); }
+  .app > .app__pane--list { display: none; }
+  .app > .app__pane + .app__pane { border-top: 0; }
+}
+
+/* ── sites: screenshots in the card panels, lit by React Bits SpotlightCard ── */
+#sites .panel { --p-h: 300px; padding: 0; }
+.panel--shot .shot-light { position: absolute; inset: 0; padding: 0; border-radius: inherit; background: transparent; box-shadow: none; }
+.panel--shot .shot-light > .frame__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; z-index: -2; }
+.site-stack { margin-top: var(--s-4); }
+@media (max-width: 639px) { #sites .panel { --p-h: 180px; } }
+
+/* ── tab screens and the Windows split: screenshots cut by the frame ── */
+.tab-screen { position: absolute; inset: 0; }
+.tab-screen[hidden] { display: none; }
+.tab-shot { display: block; width: 760px; max-width: none; height: auto; border-radius: var(--r-md); border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); }
+.tab-art { display: block; width: 360px; height: 360px; border-radius: var(--r-lg); }
+.tabpanel { margin-top: var(--s-6); min-height: 168px; }
+.tabpanel h3 { margin-bottom: var(--s-3); }
+.tabpanel p { margin-bottom: var(--s-4); max-width: 44ch; }
+@media (max-width: 639px) {
+  .tab-shot { width: 520px; }
+  .tab-art { width: 240px; height: 240px; }
+  .tabpanel { min-height: 0; }
+}
+
+/* ── the Windows facts ── */
+.facts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
+.facts .muted { display: block; font-size: var(--t-small, 14px); }
+
+/* ── tools: the diagram fills the frame ── */
+#ferramentas .frame { padding: 0; }
+#ferramentas .dg { position: absolute; inset: 0; }
+
+/* ── experience ── */
+.cv-head { margin-bottom: var(--s-5); font-size: 13px; font-weight: 500; font-family: var(--font-text); letter-spacing: 0; }
+
+/* ── close: email copy button and WhatsApp ── */
+.close-contact { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-4); }
+.copy-email {
+  display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; padding: 0;
+  font: inherit; color: var(--ink); background: none; border: 0; cursor: pointer;
+}
+.copy-email .t-icon-swap { color: var(--action); }
+.copy-email:hover .t-text-swap { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── fixes after the first look ── */
+/* split frames run the height of their section's content so no section ends half empty */
+.frame--tall { --ratio: 104%; }
+@media (max-width: 1023px) { .frame--tall { --ratio: 80%; } }
+@media (max-width: 639px) { .frame--tall { --ratio: 110%; } }
+.win-shot { display: block; width: 520px; height: auto; border-radius: var(--r-md); }
+@media (max-width: 639px) { .win-shot { width: 300px; } }
+#ferramentas .frame { background: var(--g-alt, var(--surface)); }
+/* the site screenshots keep their left and top edge, where each site's logo and headline sit */
+.panel--shot .shot-light > .frame__img { object-position: 0 0; }
+/* the statement fills its screen */
+#ti .mo-wh__text { font-size: clamp(32px, 4.6vw, 68px); line-height: 1.12; max-width: none; letter-spacing: -0.03em; }
+/* the hero terminal never runs past its frame */
+.hero-term { width: auto; max-width: none; }
+.hero-term .ht-name { min-width: 0; }
+/* the name across the close fits the phone's 342 column (its width is 5.2x its size) */
+@media (max-width: 639px) { .close__word { font-size: clamp(40px, 16.4vw, 96px); } }
+@media (min-width: 1024px) and (max-width: 1279px) { #sites .panel { --p-h: 236px; } }
+@media (max-width: 639px) { #sites .panel { --p-h: 150px; } }
+/* the screenshot runs past the frame's lower and right edges, cut under the fade */
+#apps .tab-shot { width: 1040px; }
+@media (max-width: 1279px) { #apps .tab-shot { width: 860px; } }
+@media (max-width: 639px) { #apps .tab-shot { width: 560px; } }
+
+/* ── gate round 0 fixes ── */
+/* the name's accent and descender keep their room */
+#contact .close__word { line-height: 1.04; padding-top: .04em; }
+/* one h3 size: the tab panels' project names take the card titles' size */
+.tabpanel h3 { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.3; letter-spacing: -0.01em; }
+/* the phone terminal keeps its command whole */
+@media (max-width: 639px) {
+  .hero-term .ui-term__typed { font-size: 12px; }
+  .hero-term .ui-term__cmd .ui-term__cwd { display: none; }
+  .hero-term .ht-cols span:last-child { white-space: nowrap; }
+  .hero-term .ht-cols, .hero-term .ht-row { grid-template-columns: minmax(0, 1fr) 72px; }
+}
+/* tools: four columns over the wide diagram frame */
+.tool-cols { list-style: none; padding: 0; margin: 0 0 var(--s-7); }
+.tool-cols li p { margin-top: var(--s-2); color: var(--ink); }
+.frame--tools { --ratio: 36%; padding: 0; background: var(--g-alt, var(--surface)); }
+.frame--tools .dg, .frame--path .dg { position: absolute; inset: 0; }
+@media (max-width: 1023px) { .tool-cols li { grid-column: span 6; } .frame--tools { --ratio: 64%; } }
+@media (max-width: 639px) { .tool-cols li { grid-column: 1 / -1; } .frame--tools { --ratio: 110%; } }
+/* experience: the path as a timeline, then the rows */
+.frame--path { --ratio: 34%; padding: 0; margin-top: var(--s-7); background: var(--g-alt, var(--surface)); }
+@media (max-width: 1023px) { .frame--path { --ratio: 56%; } }
+@media (max-width: 639px) { .frame--path { --ratio: 84%; } }
+/* experience: three columns, the CV as a code window */
+.frame--cv { --ratio: 0; height: 100%; min-height: 420px; padding: 0; background: var(--g-alt, var(--surface)); }
+.cv > li { grid-template-columns: minmax(0, 1fr) auto; }
+.cv > li > p { grid-column: 1 / -1; }
+@media (min-width: 1024px) and (max-width: 1279px) { #experiencia .span-4 { grid-column: span 6; } #experiencia .frame--cv { grid-column: 1 / -1; min-height: 300px; } }
+@media (max-width: 1023px) { #experiencia .span-4 { grid-column: 1 / -1; } .frame--cv { min-height: 300px; } }
+@media (min-width: 1280px) { #experiencia .frame--cv { min-height: 572px; } .cv > li { padding-block: var(--s-5); } .cv > li:first-child { padding-top: 0; } }
+/* gate round 2: the CV row's items share one height; the code window keeps its own width on a phone,
+   cut by the frame's right edge under the fade */
+.cv-grid { align-items: stretch; }
+#experiencia .frame--cv { --ratio: 0; }
+@media (max-width: 639px) {
+  #experiencia .frame--cv .stage > .at-rise { left: 16px; right: auto; width: 400px; }
+  #experiencia .frame--cv .stage > .at-rise > .ui { width: 400px; max-width: none; }
+}
+#apps .tab-shot--app { width: 820px; }
+@media (max-width: 1279px) { #apps .tab-shot--app { width: 620px; } }
+@media (max-width: 639px) { #apps .tab-shot--app { width: 420px; } }
+/* the statement beside Fábio's portrait */
+#ti .mo-wh__text { font-size: clamp(28px, 3.2vw, 48px); line-height: 1.16; }
+#ti .frame--portrait { --ratio: 133%; }
+@media (max-width: 1023px) { #ti .span-7, #ti .frame--portrait { grid-column: 1 / -1; } #ti .frame--portrait { --ratio: 70%; margin-top: var(--s-6); } }
